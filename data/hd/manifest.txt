@@ -250,3 +250,21 @@ strip	sri.anir	fire 7	pics=guard/f7_	n=5	blend=0	fire=-6.21,-11.62
 strip	sri.anir	die 3	pics=guard/d_	n=9	blend=0
 strip	sri.anir	icon	pics=guard/icon	n=1
 strip	sri.anir	help	pics=guard/help	n=1
+strip	lri.anir	jog 0	pics=trooper/j0_	n=6	blend=0
+strip	lri.anir	jog 1	pics=trooper/j1_	n=6	blend=0
+strip	lri.anir	jog 2	pics=trooper/j2_	n=6	blend=0
+strip	lri.anir	jog 3	pics=trooper/j3_	n=6	blend=0
+strip	lri.anir	jog 4	pics=trooper/j4_	n=6	blend=0
+strip	lri.anir	jog 5	pics=trooper/j5_	n=6	blend=0
+strip	lri.anir	jog 6	pics=trooper/j6_	n=6	blend=0
+strip	lri.anir	jog 7	pics=trooper/j7_	n=6	blend=0
+strip	lri.anir	fire 0	pics=trooper/f0_	n=3	blend=0	fire=1.65,-13.33
+strip	lri.anir	fire 1	pics=trooper/f1_	n=3	blend=0	fire=6.58,-10.44
+strip	lri.anir	fire 2	pics=trooper/f2_	n=3	blend=0	fire=8.35,-5.79
+strip	lri.anir	fire 3	pics=trooper/f3_	n=3	blend=0	fire=6.06,-2.42
+strip	lri.anir	fire 4	pics=trooper/f4_	n=3	blend=0	fire=-2.54,-1.06
+strip	lri.anir	fire 5	pics=trooper/f5_	n=3	blend=0	fire=-6.98,-1.88
+strip	lri.anir	fire 6	pics=trooper/f6_	n=3	blend=0	fire=-11.56,-10.73
+strip	lri.anir	fire 7	pics=trooper/f7_	n=3	blend=0	fire=-6.18,-10.15
+strip	lri.anir	icon	pics=trooper/icon	n=1
+strip	lri.anir	help	pics=trooper/help	n=1
