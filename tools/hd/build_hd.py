@@ -848,6 +848,7 @@ JOBS=[
 # Every classic strip that must have HD pictures (a missing one draws the
 # classic art; checked after a full build)
 REQUIRED=[('sri.anir','%s %d'%(k,d)) for k in ('idle','jog','fire') for d in range(8)]+[('sri.anir','die 3')]+\
+    [('lri.anir','%s %d'%(k,d)) for k in ('idle','jog','fire') for d in range(8)]+[('lri.anir','die 3')]+\
     [('HQ.anir',s) for s in ('a 0','a 1','a 2')]+\
     [('Reactor.anir',s) for s in ('spin 0','spin 1','spin 2')]+\
     [(a,s) for a in ('Radar.anir','Research.anir','CommandCenter.anir','Warehouse.anir','VTS.anir') for s in ('a 0','a 1','a 2')]+\
@@ -951,7 +952,9 @@ def rocket_trooper():
     feet (and 3/4 for the game's 32 px tiles, as the guard), he is the
     classic trooper's size. The uniform takes the side's colour through the
     vehicles' paint mask. The rocket leaves the HD launch flame. Standing
-    and dying stay classic until their art comes."""
+    (208 px cells, feet the same 35 px below the middle) has the classic
+    frame counts, 8 4 6 4 4 6 6 6, one picture a classic frame with its
+    pause; dying is 9 pictures, one a classic frame."""
     name,anir,c=('trooper','lri.anir',216)
     print(name)
     S=4.0/GUARD_ART/TROOPER_SCALE
@@ -976,6 +979,18 @@ def rocket_trooper():
                 fx,fy=place(cx*4.0+M, cy*4.0+M)
                 kw['fire']='%.2f,%.2f'%(fx,fy)
             strip(anir,'%s %d'%(strips,d),**kw)
+    # Standing: 208 px cells, so their own top-left about the same feet
+    ci=208
+    gix,giy=-ci/2.0/S, ground-(ci/2.0+35)/S
+    I=balance_paint(sheet('trooper_idle.png'),'idle')
+    for d,rows in enumerate((8,4,6,4,4,6,6,6)):
+        for k in range(rows):
+            save_pic('%s/i%d_%03d'%(name,d,k),cell(I,ci,ci,d,k),gix,giy,S,team=vehicle_team_mask)
+        strip(anir,'idle %d'%d,pics='%s/i%d_'%(name,d),n=rows)
+    D=balance_paint(sheet('trooper_die.png'),'die')
+    for k in range(9):
+        save_pic('%s/d_%03d'%(name,k),cell(D,c,c,0,k),gx,gy,S,team=vehicle_team_mask)
+    strip(anir,'die 3',pics='%s/d_'%name,n=9,blend=0)
     # The build and help icons: firing E frame 0 (classic origin (4,6)
     # against (9,14)) and walking SW frame 2 (as the classic)
     A=balance_paint(sheet('trooper_fire.png'),'icon')

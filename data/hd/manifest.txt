@@ -266,5 +266,14 @@ strip	lri.anir	fire 4	pics=trooper/f4_	n=3	blend=0	fire=-2.54,-1.06
 strip	lri.anir	fire 5	pics=trooper/f5_	n=3	blend=0	fire=-6.98,-1.88
 strip	lri.anir	fire 6	pics=trooper/f6_	n=3	blend=0	fire=-11.56,-10.73
 strip	lri.anir	fire 7	pics=trooper/f7_	n=3	blend=0	fire=-6.18,-10.15
+strip	lri.anir	idle 0	pics=trooper/i0_	n=8
+strip	lri.anir	idle 1	pics=trooper/i1_	n=4
+strip	lri.anir	idle 2	pics=trooper/i2_	n=6
+strip	lri.anir	idle 3	pics=trooper/i3_	n=4
+strip	lri.anir	idle 4	pics=trooper/i4_	n=4
+strip	lri.anir	idle 5	pics=trooper/i5_	n=6
+strip	lri.anir	idle 6	pics=trooper/i6_	n=6
+strip	lri.anir	idle 7	pics=trooper/i7_	n=6
+strip	lri.anir	die 3	pics=trooper/d_	n=9	blend=0
 strip	lri.anir	icon	pics=trooper/icon	n=1
 strip	lri.anir	help	pics=trooper/help	n=1
