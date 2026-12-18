@@ -802,6 +802,7 @@ def finish(out, preview_dir):
 JOBS=[
     # Security Guard (the first infantry)
     ('guard', lambda: security_guard()),
+    ('trooper', lambda: rocket_trooper()),
     ('warehouse', lambda: warehouse()),
     ('hrcvts', lambda: hrcvts()),
     ('proc', lambda: proc()),
@@ -847,6 +848,7 @@ JOBS=[
 # Every classic strip that must have HD pictures (a missing one draws the
 # classic art; checked after a full build)
 REQUIRED=[('sri.anir','%s %d'%(k,d)) for k in ('idle','jog','fire') for d in range(8)]+[('sri.anir','die 3')]+\
+    [('lri.anir','%s %d'%(k,d)) for k in ('idle','jog','fire') for d in range(8)]+[('lri.anir','die 3')]+\
     [('HQ.anir',s) for s in ('a 0','a 1','a 2')]+\
     [('Reactor.anir',s) for s in ('spin 0','spin 1','spin 2')]+\
     [(a,s) for a in ('Radar.anir','Research.anir','CommandCenter.anir','Warehouse.anir','VTS.anir') for s in ('a 0','a 1','a 2')]+\
@@ -917,6 +919,85 @@ def security_guard():
     strip(anir,'icon',pics='%s/icon'%name,n=1)
     A=balance_paint(sheet('guard_idle.png'),'help')
     save_pic('%s/help000'%name,cell(A,c,c,2,1),gx,gy,S,team=vehicle_team_mask)
+    strip(anir,'help',pics='%s/help'%name,n=1)
+
+# The Rocket Trooper's cells: 216 px at 4x the 24 px art, his spot at the
+# middle and his feet 35 px below it (8.75 px in the art); classic troopers
+# run 16.5 px tall, the artist's 17.9
+TROOPER_GROUND=143
+TROOPER_SCALE=0.923
+
+def front_flame(a, sp, M, S):
+    """Where the rocket leaves: the middle of the launch flame (firing
+    frame 1) nearest the classic launch point sp (game px from his spot),
+    as game px from his spot. The launcher's back-blast is the other flame."""
+    from scipy import ndimage
+    fl=(a[:,:,0]>200)&(a[:,:,1]>120)&(a[:,:,2]<150)&(a[:,:,3]>60)
+    lab,cnt=ndimage.label(ndimage.binary_dilation(fl,iterations=3))
+    best=None
+    for k in range(1,cnt+1):
+        ys,xs=np.nonzero(fl&(lab==k))
+        if len(xs)<12:
+            continue
+        cx,cy=(xs.mean()+0.5-M)/S,(ys.mean()+0.5-M)/S
+        dist=(cx-sp[0])**2+(cy-sp[1])**2
+        if best is None or dist<best[0]:
+            best=(dist,cx,cy)
+    return best[1],best[2]
+
+def rocket_trooper():
+    """Rocket Trooper (lri.anir): the artist's walking (6 frames) and firing
+    (3: aim, launch, after) sheets, 216 px cells at 4x the 24 px art, eight
+    directions in columns N to NW. Drawn TROOPER_SCALE smaller about his
+    feet (and 3/4 for the game's 32 px tiles, as the guard), he is the
+    classic trooper's size. The uniform takes the side's colour through the
+    vehicles' paint mask. The rocket leaves the HD launch flame. Standing
+    (208 px cells, feet the same 35 px below the middle) has the classic
+    frame counts, 8 4 6 4 4 6 6 6, one picture a classic frame with its
+    pause; dying is 9 pictures, one a classic frame."""
+    name,anir,c=('trooper','lri.anir',216)
+    print(name)
+    S=4.0/GUARD_ART/TROOPER_SCALE
+    ground=8.75*GUARD_ART
+    gx,gy=-c/2.0/S, ground-TROOPER_GROUND/S
+    def place(px,py):
+        return (px-c/2.0)/S, ground+(py-TROOPER_GROUND)/S
+    # the classic launch points (firing frame 1, 24 px art)
+    launch={0:(2,-13),1:(9,-8),2:(11,-5),3:(5,3),4:(-3,2),5:(-6,0),6:(-10,-6),7:(-4,-12)}
+    for key,f,rows,strips in (('j','trooper_jog.png',6,'jog'),('f','trooper_fire.png',3,'fire')):
+        A=balance_paint(sheet(f),strips)
+        R=sheet(f)
+        for d in range(8):
+            for k in range(rows):
+                save_pic('%s/%s%d_%03d'%(name,key,d,k),cell(A,c,c,d,k),gx,gy,S,team=vehicle_team_mask)
+            kw=dict(pics='%s/%s%d_'%(name,key,d),n=rows,blend=0)
+            if strips=='fire':
+                sp=launch[d]
+                # the classic point is in 24 px art px: in the cell's frame
+                M=c/2.0
+                cx,cy=front_flame(cell(R,c,c,d,1),sp,M,4.0)
+                fx,fy=place(cx*4.0+M, cy*4.0+M)
+                kw['fire']='%.2f,%.2f'%(fx,fy)
+            strip(anir,'%s %d'%(strips,d),**kw)
+    # Standing: 208 px cells, so their own top-left about the same feet
+    ci=208
+    gix,giy=-ci/2.0/S, ground-(ci/2.0+35)/S
+    I=balance_paint(sheet('trooper_idle.png'),'idle')
+    for d,rows in enumerate((8,4,6,4,4,6,6,6)):
+        for k in range(rows):
+            save_pic('%s/i%d_%03d'%(name,d,k),cell(I,ci,ci,d,k),gix,giy,S,team=vehicle_team_mask)
+        strip(anir,'idle %d'%d,pics='%s/i%d_'%(name,d),n=rows)
+    D=balance_paint(sheet('trooper_die.png'),'die')
+    for k in range(9):
+        save_pic('%s/d_%03d'%(name,k),cell(D,c,c,0,k),gx,gy,S,team=vehicle_team_mask)
+    strip(anir,'die 3',pics='%s/d_'%name,n=9,blend=0)
+    # The build and help icons: firing E frame 0 (classic origin (4,6)
+    # against (9,14)) and walking SW frame 2 (as the classic)
+    A=balance_paint(sheet('trooper_fire.png'),'icon')
+    save_pic('%s/icon000'%name,cell(A,c,c,2,0),gx+5*GUARD_ART,gy+8*GUARD_ART,S,team=vehicle_team_mask)
+    strip(anir,'icon',pics='%s/icon'%name,n=1)
+    A=balance_paint(sheet('trooper_jog.png'),'help')
+    save_pic('%s/help000'%name,cell(A,c,c,5,2),gx,gy,S,team=vehicle_team_mask)
     strip(anir,'help',pics='%s/help'%name,n=1)
 
 def check_manifest():
